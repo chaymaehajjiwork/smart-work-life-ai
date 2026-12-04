@@ -1,0 +1,26 @@
+name: 'worklife_metrics'
+version: '1.0.0'
+config-version: 2
+profile: 'worklife_profile'
+
+model-paths: ["models"]
+test-paths: ["tests"]
+macro-paths: ["macros"]
+target-path: "target"
+clean-targets: ["target", "dbt_packages"]
+
+vars:
+  healthy_meeting_hours: 2.0
+  healthy_sleep_hours: 7.5
+  min_recovery_minutes: 15
+  pii_scrubbed_flag: true
+
+models:
+  worklife_metrics:
+    +materialized: view
+    staging:
+      +materialized: table
+    intermediate:
+      +materialized: view
+    marts:
+      +materialized: table

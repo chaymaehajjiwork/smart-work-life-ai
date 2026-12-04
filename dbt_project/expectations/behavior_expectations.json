@@ -1,0 +1,34 @@
+{
+  "name": "behavior_events_v1",
+  "expectations": [
+    {
+      "expectation_type": "expect_table_row_count_to_be_between",
+      "kwargs": {"min_value": 0, "max_value": 10000},
+      "meta": {"owner": "ml-platform"}
+    },
+    {
+      "expectation_type": "expect_column_values_to_not_be_null",
+      "column": "ts",
+      "kwargs": {},
+      "meta": {"owner": "ml-platform"}
+    },
+    {
+      "expectation_type": "expect_column_values_to_be_in_set",
+      "column": "kind",
+      "kwargs": {"value_set": ["sleep_hours", "focus_minutes", "interruptions", "mood", "hrv_ms", "screen_minutes"]},
+      "meta": {"owner": "ml-platform"}
+    },
+    {
+      "expectation_type": "expect_column_values_to_be_between",
+      "column": "value",
+      "kwargs": {"min_value": -100, "max_value": 10000},
+      "meta": {"owner": "ml-platform"}
+    },
+    {
+      "expectation_type": "expect_column_values_to_match_regex",
+      "column": "source",
+      "kwargs": {"regex": "^[a-z][a-z0-9_]{1,63}$"},
+      "meta": {"owner": "ml-platform"}
+    }
+  ]
+}

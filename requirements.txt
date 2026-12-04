@@ -1,0 +1,32 @@
+# Core runtime (required)
+fastapi>=0.110,<1.0
+uvicorn[standard]>=0.27,<1.0
+pydantic>=2.6,<3.0
+pydantic-settings>=2.2,<3.0
+httpx>=0.26,<1.0
+SQLAlchemy>=2.0,<3.0
+numpy>=1.26,<3.0
+
+# Data quality, feature engineering and governance
+dbt-core>=1.7,<2.0
+dbt-sqlite>=0.1,<1.0
+great-expectations>=0.18,<1.0
+
+# Retrieval / RAG
+qdrant-client>=1.8,<2.0
+
+# Agent orchestration
+langgraph>=0.0.60,<1.0
+langchain-core>=0.2,<1.0
+
+# Official Google Workspace APIs (OAuth2, lazy imports; tests use injected fakes)
+google-api-python-client>=2.100,<3.0
+google-auth>=2.25,<3.0
+google-auth-oauthlib>=1.1,<2.0
+google-auth-httplib2>=0.1,<1.0
+
+# MLOps, observability and GreenOps
+evidently>=0.4,<1.0
+mlflow>=2.10,<3.0
+codecarbon>=2.3,<3.0
+opentelemetry-api>=1.24,<2.0

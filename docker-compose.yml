@@ -1,0 +1,104 @@
+name: smart-worklife-ai
+
+x-app-env: &app-env
+  SWL_ENVIRONMENT: ${SWL_ENVIRONMENT:-development}
+  SWL_LOG_LEVEL: ${SWL_LOG_LEVEL:-INFO}
+  SWL_PII_SECRET: ${SWL_PII_SECRET:?Set SWL_PII_SECRET in .env before starting}
+  SWL_NER_BACKEND: ${SWL_NER_BACKEND:-auto}
+  SWL_VECTOR_BACKEND: ${SWL_VECTOR_BACKEND:-qdrant}
+  SWL_QDRANT_URL: http://qdrant:6333
+  SWL_QDRANT_COLLECTION: worklife_policies
+  SWL_EMBEDDING_BACKEND: ${SWL_EMBEDDING_BACKEND:-hashing}
+  SWL_OLLAMA_URL: http://ollama:11434
+  SWL_OLLAMA_MODEL: ${SWL_OLLAMA_MODEL:-llama3.1:8b-instruct-q4_K_M}
+  SWL_FEATURE_DB: sqlite:////app/data/features.db
+  SWL_LINEAGE_SINK: ${SWL_LINEAGE_SINK:-jsonl}
+  SWL_LINEAGE_PATH: /app/data/lineage.jsonl
+  SWL_MLFLOW_TRACKING_URI: http://mlflow:5000
+  SWL_CARBON_PROVIDER: ${SWL_CARBON_PROVIDER:-auto}
+  SWL_CARBON_GRID_INTENSITY_G_PER_KWH: ${SWL_CARBON_GRID_INTENSITY_G_PER_KWH:-380}
+  SWL_CORS_ORIGINS: ${SWL_CORS_ORIGINS:-http://localhost:3000}
+
+services:
+  api:
+    build: .
+    image: smart-worklife-ai:0.1.0
+    command: uvicorn api.main:app --host 0.0.0.0 --port 8000 --workers 2
+    environment: *app-env
+    ports:
+      - "8000:8000"
+    volumes:
+      - app-data:/app/data
+    depends_on:
+      qdrant:
+        condition: service_healthy
+      postgres:
+        condition: service_healthy
+      mlflow:
+        condition: service_started
+    restart: unless-stopped
+
+  qdrant:
+    image: qdrant/qdrant:v1.9.2
+    ports:
+      - "6333:6333"
+      - "6334:6334"
+    volumes:
+      - qdrant-data:/qdrant/storage
+    healthcheck:
+      test: ["CMD", "bash", "-c", "curl -f http://localhost:6333/healthz"]
+      interval: 10s
+      timeout: 3s
+      retries: 10
+    restart: unless-stopped
+
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-worklife}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-worklife_dev_password}
+      POSTGRES_DB: ${POSTGRES_DB:-worklife}
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-worklife} -d ${POSTGRES_DB:-worklife}"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+    restart: unless-stopped
+
+  mlflow:
+    image: python:3.11-slim
+    command: >
+      sh -c "pip install --no-cache-dir 'mlflow>=2.10,<3.0' 'psycopg2-binary>=2.9' &&
+             mlflow server --host 0.0.0.0 --port 5000
+             --backend-store-uri postgresql://${POSTGRES_USER:-worklife}:${POSTGRES_PASSWORD:-worklife_dev_password}@postgres:5432/${POSTGRES_DB:-worklife}
+             --artifacts-destination /mlartifacts --serve-artifacts"
+    environment:
+      MLFLOW_TRACKING_URI: sqlite:///mlflow.db
+    ports:
+      - "5000:5000"
+    volumes:
+      - mlflow-artifacts:/mlartifacts
+    depends_on:
+      postgres:
+        condition: service_healthy
+    restart: unless-stopped
+
+  ollama:
+    image: ollama/ollama:latest
+    profiles: ["llm"]
+    ports:
+      - "11434:11434"
+    volumes:
+      - ollama-models:/root/.ollama
+    restart: unless-stopped
+
+volumes:
+  app-data:
+  qdrant-data:
+  postgres-data:
+  mlflow-artifacts:
+  ollama-models:

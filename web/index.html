@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Smart Work-Life AI</title>
+  <link rel="stylesheet" href="/ui/assets/styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-mark">SW</span>
+      <span>Smart Work-Life AI</span>
+    </div>
+    <div class="status-pills">
+      <span id="apiStatus" class="pill pill-muted">API : vérification…</span>
+      <span id="googleStatus" class="pill pill-muted">Google : vérification…</span>
+      <a id="sheetLink" class="pill pill-muted" aria-disabled="true">Google Sheets : —</a>
+    </div>
+  </header>
+
+  <main class="page">
+    <section class="card">
+      <h1>Organisez votre journée</h1>
+      <p id="introText" class="intro">
+        Écrivez ce que vous avez à faire. L’assistant crée vos tâches, réserve les créneaux,
+        programme les rappels et conçoit les tableaux utiles dans le même tableur.
+      </p>
+
+      <form id="assistantForm" class="composer">
+        <label class="sr-only" for="assistantInput">Votre demande</label>
+        <textarea
+          id="assistantInput"
+          rows="3"
+          placeholder="Ex. : Finir le rapport à 14h pendant 90 min, appeler Marie à 16h et me rappeler 15 min avant"
+          required
+        ></textarea>
+        <button id="assistantSubmit" class="btn" type="submit">Organiser</button>
+      </form>
+
+      <div id="feedback" class="feedback" role="status" hidden>
+        <strong id="assistantAnswer"></strong>
+        <span id="assistantMeta"></span>
+        <span id="assistantGoogle" class="tag tag-muted" hidden></span>
+      </div>
+
+      <details id="googleConfigPanel" class="config-panel">
+        <summary>Configuration Google — Sheets &amp; Agenda</summary>
+        <div class="config-body">
+          <p class="config-help">
+            Une seule configuration : colle le fichier <code>client_secret.json</code> d’un projet
+            Google Cloud, indique le tableur puis clique sur <strong>Connecter mon Google</strong>.
+            La fenêtre Google s’ouvrira pour demander ton accord ; tout le reste est automatique.
+          </p>
+          <div class="config-grid">
+            <label>
+              Tableur (URL ou ID)
+              <input id="googleSheetInput" type="text" autocomplete="off"
+                placeholder="https://docs.google.com/spreadsheets/d/…/edit" />
+            </label>
+            <label>
+              Agenda
+              <input id="googleCalendarInput" type="text" value="primary" autocomplete="off" />
+            </label>
+          </div>
+          <label class="config-secret">
+            Fichier OAuth <code>client_secret.json</code> (à coller une seule fois)
+            <textarea id="clientSecretInput" rows="4"
+              placeholder='{"installed":{"client_id":"…","client_secret":"…","redirect_uris":["http://localhost"]}}'></textarea>
+          </label>
+          <div class="config-checks">
+            <label><input id="googleSyncToggle" type="checkbox" /> Activer la synchro depuis l’interface</label>
+            <label><input id="calendarConsentToggle" type="checkbox" /> Autoriser les écritures Agenda</label>
+            <label><input id="sheetsConsentToggle" type="checkbox" /> Autoriser les écritures Sheets</label>
+          </div>
+          <div class="config-actions">
+            <button id="googleSaveBtn" class="btn" type="button">Enregistrer</button>
+            <button id="googleConnectBtn" class="btn btn-small" type="button">Connecter mon Google</button>
+            <span id="googleConfigStatus" class="tag tag-muted"></span>
+          </div>
+          <a class="config-link" href="https://console.cloud.google.com/apis/credentials"
+            target="_blank" rel="noopener noreferrer">Obtenir le fichier OAuth ↗</a>
+        </div>
+      </details>
+
+      <div class="grid">
+        <section class="column">
+          <div class="column-head">
+            <h2>Tâches</h2>
+            <span id="sheetCount" class="count">0</span>
+            <span id="sheetSync" class="tag tag-muted" hidden></span>
+            <a id="sheetColumnLink" class="tag tag-muted" hidden target="_blank" rel="noopener noreferrer">Google Sheets ↗</a>
+          </div>
+          <table class="table">
+            <thead><tr><th>Tâche</th><th>Échéance</th><th></th></tr></thead>
+            <tbody id="sheetBody"></tbody>
+          </table>
+        </section>
+
+        <section class="column">
+          <div class="column-head">
+            <h2>Agenda</h2>
+            <span id="agendaCount" class="count">0</span>
+            <span id="agendaSync" class="tag tag-muted" hidden></span>
+          </div>
+          <div id="agendaList" class="list"></div>
+        </section>
+
+        <section class="column">
+          <div class="column-head">
+            <h2>Alarmes</h2>
+            <span id="alarmCount" class="count">0</span>
+            <button id="notifyEnable" class="btn btn-small" type="button">Activer</button>
+          </div>
+          <div id="alarmList" class="list"></div>
+        </section>
+      </div>
+    </section>
+  </main>
+
+  <script src="/ui/assets/app.js?v=0.1.8"></script>
+</body>
+</html>

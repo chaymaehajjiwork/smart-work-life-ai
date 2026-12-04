@@ -1,0 +1,46 @@
+{
+  "name": "schedule_events_v1",
+  "expectations": [
+    {
+      "expectation_type": "expect_table_row_count_to_be_between",
+      "kwargs": {"min_value": 0, "max_value": 500},
+      "meta": {"owner": "data-engineering", "law": "GDPR + Law 09-08"}
+    },
+    {
+      "expectation_type": "expect_column_values_to_not_be_null",
+      "column": "id",
+      "kwargs": {},
+      "meta": {"owner": "data-engineering"}
+    },
+    {
+      "expectation_type": "expect_column_values_to_not_be_null",
+      "column": "title",
+      "kwargs": {},
+      "meta": {"owner": "data-engineering"}
+    },
+    {
+      "expectation_type": "expect_column_values_to_be_unique",
+      "column": "id",
+      "kwargs": {},
+      "meta": {"owner": "data-engineering"}
+    },
+    {
+      "expectation_type": "expect_column_values_to_be_in_set",
+      "column": "category",
+      "kwargs": {"value_set": ["meeting", "focus", "break", "personal", "travel", "other"]},
+      "meta": {"owner": "data-engineering"}
+    },
+    {
+      "expectation_type": "expect_column_pair_values_A_to_be_greater_than_B",
+      "column_a": "end",
+      "column_b": "start",
+      "kwargs": {},
+      "meta": {"owner": "data-engineering", "description": "End timestamp must follow start"}
+    },
+    {
+      "expectation_type": "expect_schedule_no_overlap",
+      "kwargs": {},
+      "meta": {"severity": "warning", "description": "Overlapping source events are repaired by the optimizer"}
+    }
+  ]
+}

@@ -1,0 +1,17 @@
+name: schedule_checkpoint
+config_version: 1.0
+class_name: Checkpoint
+run_name_template: '%Y%m%d-%H%M%S-schedule'
+validations:
+  - batch_request:
+      datasource_name: worklife_datasource
+      data_connector_name: default_runtime_data_connector_name
+      data_asset_name: schedule_events
+    expectation_suite_name: schedule_events_v1
+action_list:
+  - name: store_validation_result
+    action:
+      class_name: StoreValidationResultAction
+  - name: raise_on_failure
+    action:
+      class_name: RaiseValidationErrorAction

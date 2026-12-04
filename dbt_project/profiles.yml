@@ -1,0 +1,10 @@
+# Local/CI profile. Production uses environment-resolved credentials from the secret manager.
+worklife_profile:
+  target: dev
+  outputs:
+    dev:
+      type: sqlite
+      threads: 1
+      database: worklife
+      schema: main
+      path: '{{ env_var("DBT_SQLITE_PATH", "data/worklife.duckdb") }}'

@@ -1,0 +1,37 @@
+config_version: 3.0
+environment: development
+plugin_config: {}
+data_docs_sites:
+  local_site:
+    class_name: SiteBuilder
+    show_how_to_buttons: false
+    store_backend:
+      class_name: TupleFilesystemStoreBackend
+      base_directory: uncommitted/docs/
+    site_index_builder:
+      class_name: DefaultSiteIndexBuilder
+validation_operators:
+  action_list_operator:
+    class_name: ActionListValidationOperator
+    action_list:
+      - name: store_validation_result
+        action:
+          class_name: StoreValidationResultAction
+      - name: update_data_docs
+        action:
+          class_name: UpdateDataDocsAction
+expectations_store:
+  class_name: ExpectationsStore
+  store_backend:
+    class_name: TupleFilesystemStoreBackend
+    base_directory: expectations/
+validations_store:
+  class_name: ValidationsStore
+  store_backend:
+    class_name: TupleFilesystemStoreBackend
+    base_directory: uncommitted/validations/
+checkpoint_store:
+  class_name: CheckpointStore
+  store_backend:
+    class_name: TupleFilesystemStoreBackend
+    base_directory: checkpoints/

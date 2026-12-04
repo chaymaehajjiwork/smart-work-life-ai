@@ -1,0 +1,35 @@
+version: 2
+models:
+  - name: stg_schedule_events
+    description: PII-scrubbed schedule events (scrubber runs before this model).
+    columns:
+      - name: event_id
+        description: Stable pseudonymous event identifier.
+        tests:
+          - unique
+          - not_null
+      - name: duration_minutes
+        tests:
+          - dbt_utils.accepted_range:
+              min_value: 0
+              max_value: 1440
+              inclusive: true
+  - name: stg_behavior_events
+    columns:
+      - name: behavior_id
+        tests: [unique, not_null]
+      - name: kind
+        tests:
+          - accepted_values:
+              values: ['sleep_hours', 'focus_minutes', 'interruptions', 'mood', 'hrv_ms', 'screen_minutes']
+  - name: fct_cognitive_load
+    description: Daily cognitive load score with explainable feature columns.
+    columns:
+      - name: event_date
+        tests: [unique, not_null]
+      - name: cognitive_load_score
+        tests:
+          - dbt_utils.accepted_range:
+              min_value: 0
+              max_value: 100
+              inclusive: true
